@@ -81,4 +81,3 @@ The notebook in `notebooks/` can be opened in Jupyter or Google Colab.
 ## Results
 
 The `results/` directory contains benchmark summaries, CSV data, and visualizations for worker loads, steals, speedups, and workload imbalance.
-```
