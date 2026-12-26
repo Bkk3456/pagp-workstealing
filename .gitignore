@@ -1,0 +1,17 @@
+﻿# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+pagpenv/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Archives, logs & local runtime data
+*.zip
+*.log
+*.sqlite*
+*.db
+.env

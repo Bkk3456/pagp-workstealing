@@ -1,0 +1,11 @@
+P,mode,wall,speedup,crit_ratio,correct,gil
+1,static,0.21148850000463426,1.0,1.0,True,"GIL ON (free-threaded build, GIL re-enabled)"
+1,stealing,0.20581079996190965,1.027586987873209,1.0,True,"GIL ON (free-threaded build, GIL re-enabled)"
+2,static,0.14619620004668832,1.4466073669294728,1.2611536362083262,True,"GIL ON (free-threaded build, GIL re-enabled)"
+2,stealing,0.13193529995623976,1.6029713054412327,1.042345899187046,True,"GIL ON (free-threaded build, GIL re-enabled)"
+4,static,0.12541259999852628,1.686341723296698,1.7491343353237023,True,"GIL ON (free-threaded build, GIL re-enabled)"
+4,stealing,0.09774750005453825,2.1636205517955363,1.0602377608973745,True,"GIL ON (free-threaded build, GIL re-enabled)"
+8,static,0.16782179998699576,1.2601968279509703,2.440003500160424,True,"GIL ON (free-threaded build, GIL re-enabled)"
+8,stealing,0.2092149000382051,1.0108672946621584,1.3524044852055719,True,"GIL ON (free-threaded build, GIL re-enabled)"
+16,static,0.2599910000571981,0.8134454652588232,3.410156298830363,True,"GIL ON (free-threaded build, GIL re-enabled)"
+16,stealing,0.5724588000448421,0.36943881374182364,1.6870539899745405,True,"GIL ON (free-threaded build, GIL re-enabled)"

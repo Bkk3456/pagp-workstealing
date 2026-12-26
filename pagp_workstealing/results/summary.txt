@@ -1,0 +1,33 @@
+graph summary (hottest): {'n': 5000, 'edge_slots': 87884, 'min_deg': 4, 'max_deg': 3007, 'mean_deg': 17.5768, 'top1pct_edge_share': 0.3182262983023076}
+
+    algo  extra_edges     mode  workers  correct  wall_time  real_speedup  load_imbalance  load_cov  critical_path_ratio  steals  steal_attempts  sim_speedup  sim_efficiency  sim_idle_fraction  max_deg
+     bfs            0   static        8     True   0.048195      0.829289        2.493795  0.612069             2.548439       0               0     3.182645        0.397831           0.602169      265
+     bfs            0 stealing        8     True   0.048150      0.830076        1.491393  0.265966             1.491393      28             540     5.037428        0.629679           0.357677      265
+pagerank            0   static        8     True   0.186128      1.073669        2.816453  0.716333             2.816453       0               0     2.851658        0.356457           0.643543      265
+pagerank            0 stealing        8     True   0.166929      1.197154        1.402322  0.218786             1.402322      80             877     6.603107        0.825388           0.154968      265
+     bfs         1000   static        8     True   0.048330      1.157664        1.957462  0.488058             2.125040       0               0     3.783817        0.472977           0.527023     1008
+     bfs         1000 stealing        8     True   0.045208      1.237607        1.172618  0.197226             1.400536      44             524     5.484897        0.685612           0.284579     1008
+pagerank         1000   static        8     True   0.212833      1.314409        2.160214  0.580279             2.160214       0               0     3.712066        0.464008           0.535992     1008
+pagerank         1000 stealing        8     True   0.193403      1.446465        1.292783  0.153109             1.292783     120             827     6.939442        0.867430           0.117093     1008
+     bfs         3000   static        8     True   0.084546      1.039484        1.906058  0.495569             2.813436       0               0     2.857765        0.357221           0.642779     3007
+     bfs         3000 stealing        8     True   0.042732      2.056637        1.183378  0.126274             1.257203      45             462     6.446700        0.805837           0.180481     3007
+pagerank         3000   static        8     True   0.359096      1.223683        2.755906  0.738026             2.755906       0               0     2.905605        0.363201           0.636799     3007
+pagerank         3000 stealing        8     True   0.173562      2.531771        1.099686  0.061398             1.120623     127             807     6.847697        0.855962           0.115708     3007
+
+    algo  workers     mode  sim_speedup  sim_efficiency  steals
+     bfs        1   static     1.000000        1.000000       0
+     bfs        1 stealing     0.928835        0.928835       0
+     bfs        2   static     1.446932        0.723466       0
+     bfs        2 stealing     1.853356        0.926678       8
+     bfs        4   static     2.293112        0.573278       0
+     bfs        4 stealing     3.547435        0.886859      26
+     bfs        8   static     2.857765        0.357221       0
+     bfs        8 stealing     6.446700        0.805837      40
+pagerank        1   static     1.000000        1.000000       0
+pagerank        1 stealing     0.958285        0.958285       0
+pagerank        2   static     1.848352        0.924176       0
+pagerank        2 stealing     1.894518        0.947259      15
+pagerank        4   static     2.427893        0.606973       0
+pagerank        4 stealing     3.682645        0.920661      73
+pagerank        8   static     2.905605        0.363201       0
+pagerank        8 stealing     6.847697        0.855962     180

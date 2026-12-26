@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Work-Stealing Graph Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Work-Stealing Graph Engine</h1>
+    <nav class="tabs" role="tablist">
+      <button role="tab" class="tab" aria-selected="true" data-tab="sim">Simulator</button>
+      <button role="tab" class="tab" aria-selected="false" data-tab="sweeps">Sweeps</button>
+      <button role="tab" class="tab" aria-selected="false" data-tab="results">Python results</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============================ SIMULATOR ============================ -->
+    <section id="tab-sim" class="tabpanel">
+      <aside class="controls">
+        <form id="params" autocomplete="off">
+          <fieldset>
+            <legend>Graph</legend>
+            <label>Model
+              <select name="model">
+                <option value="ba" selected>Scale-free </option>
+                <option value="er">Uniform </option>
+              </select>
+            </label>
+            <label>Nodes <output data-for="n"></output>
+              <input type="range" name="n" min="1000" max="60000" step="1000" value="20000">
+            </label>
+            <label>Edges per new node <output data-for="m"></output>
+              <input type="range" name="m" min="2" max="10" step="1" value="4">
+            </label>
+            <label>Hubs <output data-for="hubs"></output>
+              <input type="range" name="hubs" min="0" max="32" step="1" value="8">
+            </label>
+            <label>Extra edges per hub <output data-for="extra"></output>
+              <input type="range" name="extra" min="0" max="12000" step="500" value="4000">
+            </label>
+            <label>Seed
+              <input type="number" name="seed" value="42" min="0">
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend>Scheduler</legend>
+            <label>Algorithm
+              <select name="algo">
+                <option value="bfs" selected>BFS</option>
+                <option value="pagerank">PageRank</option>
+              </select>
+            </label>
+            <label>Workers <output data-for="P"></output>
+              <input type="range" name="P" min="2" max="32" step="1" value="8">
+            </label>
+            <label>Grain (edges)
+              <select name="grain">
+                <option>64</option><option>128</option><option>256</option>
+                <option selected>512</option><option>1024</option><option>2048</option>
+                <option>4096</option><option>8192</option>
+              </select>
+            </label>
+            <label>Victim policy
+              <select name="victim">
+                <option value="random" selected>Random</option>
+                <option value="round_robin">Round robin</option>
+                <option value="richest">Richest first</option>
+              </select>
+            </label>
+            <label class="pr-only">PageRank iterations <output data-for="iters"></output>
+              <input type="range" name="iters" min="1" max="20" step="1" value="5">
+            </label>
+          </fieldset>
+
+          <details>
+            <summary>Cost model</summary>
+            <div class="grid2">
+              <label>Per edge <input type="number" name="c_edge" value="1" min="0" step="0.1"></label>
+              <label>Per task <input type="number" name="c_task" value="50" min="0"></label>
+              <label>Per steal <input type="number" name="c_steal" value="200" min="0"></label>
+              <label>Per probe <input type="number" name="c_probe" value="20" min="0"></label>
+            </div>
+          </details>
+
+          <button type="submit" class="primary" id="runBtn">Run simulation</button>
+        </form>
+
+        <dl class="graphstats" id="graphStats"></dl>
+        <div class="mini" id="degreeChart" aria-label="Degree distribution"></div>
+      </aside>
+
+      <div class="stage">
+        <div class="screens">
+          <div class="screen">
+            <div class="screen-head">
+              <span class="swatch" style="--c:var(--static)"></span><h2>Static partitioning</h2>
+              <span class="screen-meta" id="metaStatic"></span>
+            </div>
+            <canvas id="traceStatic" class="trace"></canvas>
+          </div>
+          <div class="screen">
+            <div class="screen-head">
+              <span class="swatch" style="--c:var(--steal)"></span><h2>Work stealing</h2>
+              <span class="screen-meta" id="metaSteal"></span>
+              <span class="key"><i style="--c:var(--steal-d)"></i>own task <i style="--c:var(--stolen-d)"></i>stolen task <i class="arrow"></i>steal</span>
+            </div>
+            <canvas id="traceSteal" class="trace"></canvas>
+          </div>
+          <div class="transport">
+            <button id="playBtn" class="icon" aria-label="Play">▶</button>
+            <input type="range" id="scrub" min="0" max="1000" value="1000" aria-label="Time">
+            <select id="speed" aria-label="Playback speed">
+              <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+              <option value="2">2×</option><option value="4">4×</option>
+            </select>
+            <span id="clock" class="clock"></span>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="block">
+            <h3>Comparison</h3>
+            <table class="kpi" id="kpiTable"></table>
+          </div>
+          <div class="block">
+            <h3>Deque backlog at playhead</h3>
+            <div class="legend" data-legend="static,steal"></div>
+            <div id="dequeChart" class="chart short"></div>
+          </div>
+        </div>
+
+        <div class="block">
+          <h3>Edges processed per worker</h3>
+          <div class="legend" data-legend="static,steal,ideal"></div>
+          <div id="loadChart" class="chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ SWEEPS ============================ -->
+    <section id="tab-sweeps" class="tabpanel" hidden>
+      <div class="sweep-bar">
+        <button class="primary" id="hotSweepBtn">Run hotspot sweep</button>
+        <button class="secondary" id="pSweepBtn">Run worker sweep</button>
+        <span class="hint" id="sweepInfo"></span>
+      </div>
+      <div class="row">
+        <div class="block">
+          <h3>Speedup vs hotspot strength</h3>
+          <div class="legend" data-legend="static,steal"></div>
+          <div id="hotChart" class="chart"></div>
+        </div>
+        <div class="block">
+          <h3>Idle time vs hotspot strength</h3>
+          <div class="legend" data-legend="static,steal"></div>
+          <div id="idleChart" class="chart"></div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="block">
+          <h3>Speedup vs workers</h3>
+          <div class="legend" data-legend="static,steal,ideal"></div>
+          <div id="pChart" class="chart"></div>
+        </div>
+        <div class="block">
+          <h3>Parallel efficiency vs workers</h3>
+          <div class="legend" data-legend="static,steal"></div>
+          <div id="effChart" class="chart"></div>
+        </div>
+      </div>
+      <div class="block">
+        <h3>Sweep data</h3>
+        <div class="tablewrap"><table class="data" id="sweepTable"></table></div>
+      </div>
+    </section>
+
+    <!-- ============================ PYTHON RESULTS ============================ -->
+    <section id="tab-results" class="tabpanel" hidden>
+      <div class="sweep-bar">
+        <button class="primary" id="fetchBtn">Load from results/</button>
+        <label class="filebtn secondary">Open CSV files
+          <input type="file" id="fileInput" accept=".csv" multiple hidden>
+        </label>
+        <span class="hint" id="resultsInfo"></span>
+      </div>
+      <div id="resultsEmpty" class="empty">
+        <p>No results loaded.</p>
+        <p>Run <code>python -m experiments.run_benchmarks</code>, start <code>python -m http.server 8000</code> in the project folder, then choose Load from results/. Or open the CSV files directly.</p>
+      </div>
+      <div id="resultsBody"></div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
